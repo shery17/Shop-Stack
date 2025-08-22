@@ -1,0 +1,39 @@
+# Why use docker compose file?
+# Each container should only run one process, therefore should use multiple containers to run multiple processes.
+# Docker Compose is a tool for running multiple containers at the same time
+
+
+# version: "3.9" # version property is now obsolete, docker compose will auto apply latest supported schema that can interpret the file
+# name: myapp    # Sets the project name. If omitted, defaults to the directory name.
+
+
+# services section (YAML mapping). Each key under this defines a service 
+# (a container configuration) that Docker Compose will run as a container.
+services:
+    db:                                      # db is a service
+        image: postgres:17.6                 # image is the blueprint/template that the service’s container is created from
+        container_name: shopstack_db         # overrides default name, default format: <project>_<service>_<index>
+        environment:                         # set environment variables inside the container when it starts
+            POSTGRES_USER: app
+            POSTGRES_PASSWORD: app
+            POSTGRES_DB: shopstack
+        ports:                                     # maps a container’s internal port to a port on your host machine, so you can access the service from outside Docker.
+            - "1234:5432"                          # format: "<host_port>:<container_port>"
+        volumes:                                   # lets you mount storage into a container, so data is not lost when the container stops or is removed.
+            - db_data:/var/lib/postgresql/data                            # path to named volume; Docker manages it to persist Postgres data files
+            - ./db/init.sql:/docker-entrypoint-initdb.d/00_init.sql:ro    # bind mount; mounts init.sql into Postgres init folder, runs on first DB startup (read-only)
+
+# A bind mount maps a specific file or folder on your host machine directly into a path inside the container.
+# Changes you make on your host show up inside the container.
+# Changes the container makes (if not :ro) also show up back on your host.
+
+    adminer:
+        image: adminer
+        container_name: shopstack_adminer
+        ports:
+            - "8080:8080"
+        depends_on:       # tells docker that this service depends on another service, so docker will run dependencies first (the dependencies start running, they may not be fully ready)
+            - db          # adminer service is dependant on db service. So docker will start db service before adminer
+
+volumes:    # volumes section → defines named volumes that services can use/reference. (if not declared, may be created implicityly)
+  db_data:  # db_data volume is declared, services can now reference this db_data
