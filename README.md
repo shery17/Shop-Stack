@@ -1,6 +1,12 @@
 # Shop-Stack
 Integrating new tech as I learn them to this shopping cart project.
 
+## Technologies used
+- **Backend**: Node.js, Express.js
+- **Database**: PostgreSQL (pg), Adminer
+- **Infrastructure**: Docker, Docker Compose, dotenv
+- **Validation**: Zod
+- **Developer Tools & Testing**: Jest, Supertest, Nodemon
 
 ### Installation/Running instructions
 
